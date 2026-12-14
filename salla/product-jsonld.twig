@@ -1,0 +1,43 @@
+{# ============================================================
+   JSON-LD لصفحة المنتج — قوالب سلة Twilight الكلاسيكية (Twig)
+   المكان: داخل src/views/pages/product/single.twig
+   المتغيرات مؤكدة من توثيق سلة ومصدر قالب Raed الرسمي:
+   https://docs.salla.dev/twilight-engine/single-product
+   https://github.com/SallaApp/theme-raed
+   ============================================================ #}
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": {{ product.name|json_encode|raw }},
+  "url": {{ product.url|json_encode|raw }},
+  {% if product.description %}
+  "description": {{ product.description|striptags|slice(0, 300)|json_encode|raw }},
+  {% endif %}
+  {% if product.images is not empty %}
+  "image": [
+    {% for img in product.images %}{{ img.url|json_encode|raw }}{{ loop.last ? '' : ',' }}
+    {% endfor %}
+  ],
+  {% endif %}
+  {% if product.sku %}
+  "sku": {{ product.sku|json_encode|raw }},
+  {% endif %}
+  {% if product.brand and product.brand.name %}
+  "brand": {
+    "@type": "Brand",
+    "name": {{ product.brand.name|json_encode|raw }}
+  },
+  {% endif %}
+  "offers": {
+    "@type": "Offer",
+    "url": {{ product.url|json_encode|raw }},
+    "priceCurrency": "SAR",
+    {# ملاحظة: تحقق من شكل السعر في مصدر الصفحة. لو ظهر نصاً يتضمن العملة،
+       استبدله بحقل السعر الرقمي المناسب في قالبك. #}
+    "price": "{{ product.is_on_sale ? product.sale_price : product.price }}",
+    "availability": "https://schema.org/InStock"
+  }
+}
+</script>
