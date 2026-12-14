@@ -1,0 +1,40 @@
+{# ============================================================
+   JSON-LD لصفحة المنتج — قوالب زد (Jinja)
+   المكان: داخل templates/product.jinja
+   المتغيرات مؤكدة من توثيق زد الرسمي:
+   https://docs.zid.sa/product-jinja-1914519m0
+   ============================================================ #}
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": {{ product.name | tojson }},
+  {% if product.short_description %}
+  "description": {{ product.short_description | striptags | truncate(300) | tojson }},
+  {% endif %}
+  {% if product.selected_product.media %}
+  "image": [
+    {% for m in product.selected_product.media %}{{ m | tojson }}{{ '' if loop.last else ',' }}
+    {% endfor %}
+  ],
+  {% endif %}
+  {% if product.selected_product.sku %}
+  "sku": {{ product.selected_product.sku | tojson }},
+  {% endif %}
+  {% if product.brand and product.brand.name %}
+  "brand": {
+    "@type": "Brand",
+    "name": {{ product.brand.name | tojson }}
+  },
+  {% endif %}
+  "offers": {
+    "@type": "Offer",
+    "priceCurrency": "SAR",
+    {# تنبيه: formatted_price قد يتضمن نص العملة. افتح مصدر الصفحة بعد التركيب
+       وتأكد أن price رقم فقط؛ استخدم الحقل الرقمي إن وفره قالبك. #}
+    "price": "{% if product.selected_product.formatted_sale_price %}{{ product.selected_product.formatted_sale_price }}{% else %}{{ product.selected_product.formatted_price }}{% endif %}",
+    "availability": "{% if product.selected_product.in_stock %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}"
+  }
+}
+</script>
